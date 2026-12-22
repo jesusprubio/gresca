@@ -1,0 +1,103 @@
+name: Desplegar
+
+# PR       → /pr/<número>/     (se borra al cerrar el PR)
+# Tag      → /v/<tag>/
+# Release  → /                 (producción; las prereleases van a /v/<tag>/)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    tags: ['**']
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  deploy:
+    needs: test
+    # En PR de forks el token es de solo lectura: se prueba, pero no se despliega.
+    if: >-
+      !cancelled() && (needs.test.result == 'success' || github.event.action == 'closed') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVENT: ${{ github.event_name }}
+      ACTION: ${{ github.event.action }}
+      PR: ${{ github.event.pull_request.number }}
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
+      PRERELEASE: ${{ github.event.release.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar en gh-pages
+        id: pub
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request) dir="pr/$PR" ;;
+            release) if [ "$PRERELEASE" = true ]; then dir="v/$TAG"; else dir=""; fi ;;
+            *) dir="v/$TAG" ;;
+          esac
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Un tag y su release llegan a la vez: si otro job publica antes, se parte otra vez de lo último.
+          for i in 1 2 3 4 5 6; do
+            rm -rf /tmp/site; git worktree prune
+            if git fetch --depth 1 origin gh-pages 2>/dev/null; then
+              git worktree add --detach /tmp/site FETCH_HEAD
+            else
+              git worktree add --detach --no-checkout /tmp/site
+              git -C /tmp/site checkout --orphan "pages-$i"
+              git -C /tmp/site rm -rfq --cached . || true
+            fi
+            if [ "$ACTION" = closed ]; then
+              rm -rf "/tmp/site/$dir"
+            else
+              mkdir -p "/tmp/site/$dir"
+              cp index.html "/tmp/site/$dir/index.html"
+              # Hasta la primera release, la raíz muestra el último tag.
+              if [ "$EVENT" = push ] && [ ! -f /tmp/site/.release ]; then cp index.html /tmp/site/index.html; fi
+              if [ -z "$dir" ]; then echo "$TAG" > /tmp/site/.release; fi
+            fi
+            touch /tmp/site/.nojekyll
+            git -C /tmp/site add -A
+            if git -C /tmp/site diff --cached --quiet; then echo 'Sin cambios'; break; fi
+            git -C /tmp/site commit -qm "Desplegar ${dir:-producción} ($GITHUB_SHA)"
+            if git -C /tmp/site push origin HEAD:refs/heads/gh-pages; then break; fi
+            [ "$i" = 6 ] && exit 1
+            sleep $((i * 2))
+          done
+          base=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null || true)
+          [ -n "$base" ] || base="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          url="${base%/}/${dir:+$dir/}"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "🎮 $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comentar la URL en el PR
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        env:
+          URL: ${{ steps.pub.outputs.url }}
+        run: |
+          body="<!-- gresca-preview -->🎮 Vista previa: $URL"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- gresca-preview -->")) | .id' | head -1)
+          if [ -z "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null; fi
