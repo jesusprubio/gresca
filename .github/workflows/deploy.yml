@@ -1,18 +1,23 @@
 name: Desplegar
 
-# PR       → /pr/<número>/     (se borra al cerrar el PR)
-# Tag      → /v/<tag>/
-# Release  → /                 (producción; las prereleases van a /v/<tag>/)
+# main  → /                          (producción)
+# Tag   → /<tag>/                    (p. ej. /v1.1.0/); el enlace queda en la descripción de su release
+# PR    → /v<versión>-pr.<número>/   (versión de package.json); el enlace queda en la descripción del PR
 on:
+  push:
+    branches: [main]
+    tags: ['**']
   pull_request:
     types: [opened, synchronize, reopened, closed]
-  push:
-    tags: ['**']
   release:
     types: [published]
 
 permissions:
   contents: read
+
+concurrency:
+  group: desplegar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -47,7 +52,6 @@ jobs:
       ACTION: ${{ github.event.action }}
       PR: ${{ github.event.pull_request.number }}
       TAG: ${{ github.event.release.tag_name || github.ref_name }}
-      PRERELEASE: ${{ github.event.release.prerelease }}
     steps:
       - uses: actions/checkout@v4
       - name: Publicar en gh-pages
@@ -55,13 +59,15 @@ jobs:
         run: |
           set -euo pipefail
           case "$EVENT" in
-            pull_request) dir="pr/$PR" ;;
-            release) if [ "$PRERELEASE" = true ]; then dir="v/$TAG"; else dir=""; fi ;;
-            *) dir="v/$TAG" ;;
+            pull_request) dir="v$(jq -r .version package.json)-pr.$PR" ;;
+            release) dir="$TAG" ;;
+            *) if [ "$GITHUB_REF" = refs/heads/main ]; then dir=""; else dir="$TAG"; fi ;;
           esac
+          # La versión se ve en la pantalla de título.
+          label="${dir:-v$(jq -r .version package.json)}" perl -pi -e 's/(id="ver">)dev</$1$ENV{label}</' index.html
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          # Un tag y su release llegan a la vez: si otro job publica antes, se parte otra vez de lo último.
+          # Un tag, su release y main pueden coincidir: si otro job publica antes, se parte otra vez de lo último.
           for i in 1 2 3 4 5 6; do
             rm -rf /tmp/site; git worktree prune
             if git fetch --depth 1 origin gh-pages 2>/dev/null; then
@@ -71,14 +77,11 @@ jobs:
               git -C /tmp/site checkout --orphan "pages-$i"
               git -C /tmp/site rm -rfq . || true
             fi
-            if [ "$ACTION" = closed ]; then
-              rm -rf "/tmp/site/$dir"
-            else
+            # Un PR ocupa una sola carpeta aunque cambie la versión entre commits.
+            if [ "$EVENT" = pull_request ]; then rm -rf /tmp/site/v*-pr."$PR"; fi
+            if [ "$ACTION" != closed ]; then
               mkdir -p "/tmp/site/$dir"
               cp index.html "/tmp/site/$dir/index.html"
-              # Hasta la primera release, la raíz muestra el último tag.
-              if [ "$EVENT" = push ] && [ ! -f /tmp/site/.release ]; then cp index.html /tmp/site/index.html; fi
-              if [ -z "$dir" ]; then echo "$TAG" > /tmp/site/.release; fi
             fi
             touch /tmp/site/.nojekyll
             git -C /tmp/site add -A
@@ -93,11 +96,21 @@ jobs:
           url="${base%/}/${dir:+$dir/}"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "🎮 $url" >> "$GITHUB_STEP_SUMMARY"
-      - name: Comentar la URL en el PR
-        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+      - name: Poner el enlace en la descripción del PR o de la release
+        if: github.ref != 'refs/heads/main' && github.event.action != 'closed'
         env:
           URL: ${{ steps.pub.outputs.url }}
         run: |
-          body="<!-- gresca-preview -->🎮 Vista previa: $URL"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.body | startswith("<!-- gresca-preview -->")) | .id' | head -1)
-          if [ -z "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" >/dev/null; fi
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          if [ "$EVENT" = pull_request ]; then
+            path="$repo/pulls/$PR"
+          else
+            # Un tag no tiene descripción editable: se usa la de su release, y si no existe se crea.
+            id=$(gh api "$repo/releases/tags/$TAG" --jq .id 2>/dev/null) || id=$(gh api "$repo/releases" -f tag_name="$TAG" -f name="$TAG" -F generate_release_notes=true --jq .id)
+            path="$repo/releases/$id"
+          fi
+          # Sustituye el bloque anterior si lo hay; el resto de la descripción no se toca.
+          gh api "$path" --jq '.body // ""' > /tmp/body.md
+          perl -0pi -e 's/<!-- probar -->.*?<!-- \/probar -->\s*//s; $_ = "<!-- probar -->\n🎮 **Pruébalo:** $ENV{URL}\n<!-- \/probar -->\n\n$_"' /tmp/body.md
+          gh api -X PATCH "$path" -F body=@/tmp/body.md --silent

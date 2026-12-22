@@ -40,6 +40,13 @@ try {
   const fresh = await page.evaluate(() => { const { G } = __gresca; return { left: G.left, team: [...G.team], dirty: G.b.some(b => b.kills || b.dmg || b.gems || b.super) }; });
   assert.deepEqual(fresh, { left: 150, team: [0, 0], dirty: false });
   await kickoff(); await page.waitForTimeout(1000);
+
+  // Mandos táctiles: lo que se guarda en el editor se aplica en partida y sobrevive a una recarga.
+  await page.evaluate(() => { const { input, ui, layout } = __gresca; input.setTouch(true); ui.pause(true); document.querySelector('#pCtl').click(); layout.put('atk', 400, 150, 1.4); document.querySelector('#eOk').click(); ui.pause(false); });
+  const near = p => assert.ok(Math.abs(p.x - 400) < 1 && Math.abs(p.y - 150) < 1, JSON.stringify(p));
+  near(await page.evaluate(() => { const r = document.querySelector('#jA').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+  await page.reload(); await page.waitForFunction(() => window.__ready && window.__gresca, null, { timeout: 60000 });
+  near(await page.evaluate(() => __gresca.layout.home('atk')));
   assert.deepEqual(errors, []);
   console.log('Todo correcto');
 } finally { await browser.close(); }
