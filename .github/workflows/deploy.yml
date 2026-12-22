@@ -69,7 +69,7 @@ jobs:
             else
               git worktree add --detach --no-checkout /tmp/site
               git -C /tmp/site checkout --orphan "pages-$i"
-              git -C /tmp/site rm -rfq --cached . || true
+              git -C /tmp/site rm -rfq . || true
             fi
             if [ "$ACTION" = closed ]; then
               rm -rf "/tmp/site/$dir"
