@@ -47,7 +47,7 @@ box-shadow:0 5px 0 var(--ink);animation:pop .5s .75s cubic-bezier(.2,1.8,.4,1) b
 @keyframes pop{from{transform:scale(0)}}
 #btnPlay{animation:pulse 1.5s ease-in-out infinite;font-size:min(9vw,44px);padding:.38em 1.7em .5em}
 @keyframes pulse{50%{scale:1.05}}
-.ver{position:absolute;left:14px;bottom:10px;font-size:12px;opacity:.65}
+.ver{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));font-size:12px;opacity:.65}
 /* selección */
 #select{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) min(410px,42vw);gap:0 18px;padding:18px 24px}
 #select header{grid-column:1/3;display:flex;align-items:center;gap:16px}
@@ -124,9 +124,19 @@ box-shadow:0 5px 0 var(--ink);animation:pop .5s .75s cubic-bezier(.2,1.8,.4,1) b
 #hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(27,16,48,.82);padding:9px 18px;border-radius:12px;font-size:14px;text-align:center;transition:opacity .5s;max-width:62vw}
 .joy{position:absolute;width:132px;height:132px;margin:-66px;border-radius:50%;border:4px solid rgba(255,255,255,.4);background:rgba(27,16,48,.28)}
 .joy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:rgba(255,255,255,.72);border:4px solid var(--ink)}
-.joy.atk i{background:#ff6b5e}.joy.sup i{background:var(--gold)}
+.joy.atk i{background:#ff6b5e}.joy.idle{opacity:.5}
+.touch .joy,.touch .br{filter:opacity(var(--cop,1))}
 .touch #sup{width:88px;height:88px}.touch #sup i{width:62px;height:62px}
-.touch .br{right:calc(178px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}
+.touch #mini{width:132px;height:84px}
+/* En táctil, la posición y la escala de estos bloques las pone Layout (personalizable) */
+.touch .br,.touch .tl,.touch .tr{right:auto;bottom:auto;transform:translate(-50%,-50%) scale(var(--s,1))}
+#edit{background:rgba(27,16,48,.62);pointer-events:auto;touch-action:none}
+.hd{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.15;border:3px dashed rgba(255,255,255,.75);background:rgba(59,40,104,.8);border-radius:18px;touch-action:none;cursor:grab}
+.hd.c{border-radius:50%}.hd.on{border:4px solid var(--gold);background:rgba(120,84,30,.88);z-index:2}
+.etool{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,88vw);background:var(--panel);border:4px solid var(--ink);border-radius:18px;padding:0 14px 12px;display:flex;flex-direction:column;gap:9px;z-index:3;font-size:13px}
+.etool h2{font-size:15px;text-align:center;padding:10px 0 4px;cursor:grab;touch-action:none}
+.etool .row{font-size:13px}.etool .btn{font-size:13px;padding:8px 10px 10px;border-radius:11px;flex:1}.etool .seg button{padding:7px 10px;font-size:12px}
+.tonly{display:none}.touch .tonly{display:block}
 /* fin */
 #end{display:grid;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:6px 14px;padding:16px 22px}
 #endT{grid-column:1/4;text-align:center;font-size:min(13vw,16vh,116px);line-height:1.05;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;animation:slamin .6s cubic-bezier(.2,1.6,.4,1) both}
@@ -157,15 +167,14 @@ box-shadow:0 5px 0 var(--ink);animation:pop .5s .75s cubic-bezier(.2,1.8,.4,1) b
  #select{padding:8px 14px;grid-template-columns:minmax(0,1fr) min(370px,44vw)}#select header h2{font-size:20px}.info{padding:10px 14px;max-height:calc(100vh - 74px)}.info h3{font-size:26px}.role{margin:4px 0}
  .stat{margin:2px 0;font-size:11px}.ab{margin-top:6px;font-size:12px}.card{width:min(74px,10vw)}.card span{font-size:11px}.btn{font-size:15px;padding:8px 16px 10px}.btn.go{font-size:20px;padding:8px 28px 11px}
  .gob{margin-bottom:16px;gap:8px}.seg button{padding:7px 9px;font-size:11px}
- #mini{width:132px;height:84px}#cd{top:58px}#cd b{font-size:62px}#cd span{font-size:14px}.sc{font-size:22px;min-width:74px}.clock{font-size:18px;min-width:74px}
+ #mini{width:132px;height:84px}#cd{top:58px}.etool{gap:6px;padding-bottom:8px}.etool h2{padding:7px 0 2px}.etool .row input{height:20px}.etool .btn{padding:6px 10px 8px}#cd b{font-size:62px}#cd span{font-size:14px}.sc{font-size:22px;min-width:74px}.clock{font-size:18px;min-width:74px}
  .pr canvas,.pr{grid-template-columns:38px minmax(0,1fr) auto}.pr canvas{width:38px;height:38px}.pr .n,.pr .s{font-size:12px}.pr .s{gap:8px}#mvpT b{font-size:17px}#hint{display:none}
  .pbox{gap:9px;padding:14px 20px}.pbox h2{font-size:24px}}
 @media (orientation:portrait) and (max-width:1100px){
- #select{grid-template:auto 1fr auto auto auto/minmax(0,1fr);padding:12px;gap:10px}#select header{grid-column:1}#select header h2{font-size:19px}
+ #select{grid-template:auto 1fr auto auto auto/minmax(0,1fr);padding:12px;gap:10px}#select header{grid-column:1}#select header{gap:10px}#select header h2{font-size:min(4.2vw,24px);text-align:center}#select header .btn{font-size:14px;padding:9px 13px 11px}
  .info{grid-column:1;grid-row:3;max-height:39vh;padding:12px 14px}.info h3{font-size:28px}.cards{grid-row:4}.card{width:min(17vw,130px)}.card span{font-size:11px}
  .gob{grid-row:5;margin:4px 0;flex-direction:column;gap:9px}
  #mini{width:116px;height:74px}.top{top:calc(94px + env(safe-area-inset-top))}#cd{top:calc(152px + env(safe-area-inset-top))}#feed{top:calc(152px + env(safe-area-inset-top))}
- .touch .br{right:20px;bottom:206px}
  #intro{background:linear-gradient(172deg,rgba(24,88,190,.94) 0 49.6%,var(--ink) 49.6% 50.4%,rgba(200,34,60,.94) 50.4%)}.vsrow{flex-direction:column}#hint{bottom:auto;top:calc(152px + env(safe-area-inset-top));width:max-content;max-width:86vw;font-size:12px}.vcard{width:min(27vw,200px)}.vcard b{font-size:14px}.vcard small{font-size:11px}
  #end{grid-template:auto 1fr auto auto auto/minmax(0,1fr);padding:10px}.eb .btn.go{font-size:23px;padding:12px 30px 15px}.tb{width:100%;max-width:620px;justify-self:center}#intro .vs{font-size:15vw}#endT,.eb,#mvpT,.tb.r{grid-column:1}.tb{gap:4px}.pr canvas,.pr{grid-template-columns:36px minmax(0,1fr) auto}.pr canvas{width:36px;height:36px}.pr .n,.pr .s{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.logo .w b,#btnPlay,#sup.rdy,.sc.hot{animation:none}}
@@ -177,10 +186,11 @@ box-shadow:0 5px 0 var(--ink);animation:pop .5s .75s cubic-bezier(.2,1.8,.4,1) b
 <div id="title" class="layer hidden">
   <div class="logo"><div class="w" aria-label="GRESCA" id="logoW"></div><div class="sub"><span>FIEBRE DE CRISTALES</span></div></div>
   <button id="btnPlay" class="btn go"><span>JUGAR</span></button>
+  <div class="ver" id="ver">dev</div>
 </div>
 
 <div id="select" class="layer hidden">
-  <header><button class="btn" id="selBack"><span>VOLVER</span></button><h2 class="ol">ELIGE TU BRAWLER</h2></header>
+  <header><button class="btn" id="selBack"><span>VOLVER</span></button><h2 class="ol">ELIGE TU BRAWLER</h2><button class="btn tonly" id="selCtl" aria-label="Personalizar controles"><span>MANDOS</span></button></header>
   <div class="gob"><div class="seg" data-diff></div><button id="btnGo" class="btn go"><span>¡A LA GRESCA!</span></button></div>
   <div class="cards" id="cards"></div>
   <div class="info" id="info"></div>
@@ -215,8 +225,17 @@ box-shadow:0 5px 0 var(--ink);animation:pop .5s .75s cubic-bezier(.2,1.8,.4,1) b
   <label class="row">Efectos<input type="range" id="vSfx" min="0" max="100"></label>
   <div class="row">Dificultad<div class="seg" data-diff></div></div>
   <button class="btn" id="pGo" style="background:#ffb820"><span>CONTINUAR</span></button>
+  <button class="btn tonly" id="pCtl"><span>PERSONALIZAR MANDOS</span></button>
   <button class="btn" id="pRe"><span>REINICIAR PARTIDA</span></button>
   <button class="btn" id="pQuit"><span>SALIR AL MENÚ</span></button>
+</div></div>
+<div id="edit" class="layer hidden"><div id="eH"></div><div class="etool" id="eT">
+  <h2 id="eG">⠿ Arrastra cada mando a su sitio</h2>
+  <label class="row"><span id="eN"></span><input type="range" id="eS" min="60" max="170"></label>
+  <label class="row">Opacidad<input type="range" id="eO" min="25" max="100"></label>
+  <div class="row">Joysticks<div class="seg" id="eF"><button data-f="0">Flotantes</button><button data-f="1">Fijos</button></div></div>
+  <div class="row"><button class="btn" id="eL"><span>ZURDO</span></button><button class="btn" id="eR"><span>RESTABLECER</span></button></div>
+  <div class="row"><button class="btn" id="eX"><span>CANCELAR</span></button><button class="btn" id="eOk" style="background:#ffb820"><span>GUARDAR</span></button></div>
 </div></div>
 <div id="err" class="layer hidden"></div>
 
@@ -1219,6 +1238,48 @@ class Game {
 const camF = { x: 0, z: 0, d: 21, zoom: 0, ax: 0, az: 0 };
 const _ray = new THREE.Raycaster(), _nd = new THREE.Vector2(), _plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.5);
 const TAP = .17, DEAD = .22;
+/** Disposición de los mandos táctiles: posición (fracción de pantalla) y tamaño, guardados aparte para vertical y horizontal. */
+const PARTS = { move: ['Mover', 132, 132, 1], atk: ['Atacar', 132, 132, 1], sup: ['Súper', 112, 116, 0], mini: ['Minimapa', 132, 84, 0], tr: ['Pausa y sonido', 104, 48, 0] };
+class Layout {
+  constructor() {
+    this.open = false; this.sel = 'atk'; this.data = store.get('mandos', {}); if (!this.data || typeof this.data !== 'object') this.data = {}; this.h = {};
+    for (const k in PARTS) { const d = document.createElement('div'); d.className = 'hd' + (PARTS[k][3] ? ' c' : ''); d.textContent = PARTS[k][0]; d.dataset.k = k; $('eH').append(d); this.h[k] = d; this.draggable(d, () => { this.sel = k; this.sync(); return this.home(k); }, (x, y) => { this.put(k, x, y, this.scale(k)); this.sync(); }); }
+    this.draggable($('eG'), () => { const b = $('eT').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, (x, y) => { const b = $('eT').getBoundingClientRect(); $('eT').style.left = clamp(x, b.width / 2, Math.max(b.width / 2, innerWidth - b.width / 2)) + 'px'; $('eT').style.top = clamp(y, b.height / 2, Math.max(b.height / 2, innerHeight - b.height / 2)) + 'px'; });
+    $('eS').oninput = e => { const h = this.home(this.sel); this.put(this.sel, h.x, h.y, e.target.value / 100); this.sync(); }; $('eO').oninput = e => { this.data.op = +e.target.value; this.sync(); };
+    for (const b of $('eF').children) b.onclick = () => { this.data.fixed = b.dataset.f === '1'; this.sync(); };
+    $('eL').onclick = () => { const c = this.cur(); for (const k of ['move', 'atk', 'sup']) c[k].x = 1 - c[k].x; this.sync(); }; $('eR').onclick = () => { delete this.data[this.key()]; this.data.op = 100; this.data.fixed = false; this.sync(); };
+    $('eX').onclick = () => this.close(false); $('eOk').onclick = () => this.close(true);
+  }
+  get fixed() { return !!this.data.fixed; }
+  key() { return innerWidth < innerHeight ? 'v' : 'h'; }
+  /** Diseño por defecto según el tamaño: en tablet los mandos son algo mayores. */
+  defaults() { const w = innerWidth, h = innerHeight, v = w < h, s = Math.min(w, h) > 700 ? 1.25 : 1, P = (x, y, z = 1) => ({ x: x / w, y: y / h, s: z }), m = 92 * s; return { move: P(m, h - m, s), atk: P(w - m, h - m, s), sup: v ? P(w - 76 * s, h - 238 * s, s) : P(w - 226 * s, h - 78 * s, s), mini: v ? P(70, 47, .88) : P(80, 54), tr: P(w - 64, 34) }; }
+  cur() {
+    const k = this.key(), c = this.data[k]; let ok = !!c; if (c) for (const p in PARTS) { const q = c[p]; if (!q || !Number.isFinite(q.x + q.y + q.s)) ok = false; } if (ok) return c; if (!this.open) { if (!this.def || this.def.w !== innerWidth || this.def.h !== innerHeight) this.def = { w: innerWidth, h: innerHeight, c: this.defaults() }; return this.def.c; } return this.data[k] = this.defaults();
+  }
+  scale(k) { return clamp(this.cur()[k].s, .6, 1.7); }
+  /** Centro en píxeles, siempre dentro de la pantalla y de las zonas seguras. */
+  home(k) { const q = this.cur()[k], z = this.scale(k), w = PARTS[k][1] * z / 2, h = PARTS[k][2] * z / 2, i = this.inset || (this.inset = this.insets()); return { x: clamp(q.x * innerWidth, i.l + w + 4, innerWidth - i.r - w - 4), y: clamp(q.y * innerHeight, i.t + h + 4, innerHeight - i.b - h - 4) }; }
+  insets() { const c = getComputedStyle($('edit')); return { l: parseFloat(c.paddingLeft) || 0, r: parseFloat(c.paddingRight) || 0, t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0 }; }
+  put(k, x, y, z) { const q = this.cur()[k]; q.s = z; q.x = x / innerWidth; q.y = y / innerHeight; const h = this.home(k); q.x = h.x / innerWidth; q.y = h.y / innerHeight; }
+  /** ¿Qué joystick corresponde a este toque? El más cercano; si son fijos, solo si se toca encima. */
+  stickAt(x, y) { const a = this.home('move'), b = this.home('atk'), da = Math.hypot(x - a.x, y - a.y), db = Math.hypot(x - b.x, y - b.y), k = da < db ? 'move' : 'atk'; return this.fixed && Math.min(da, db) > 84 * this.scale(k) ? null : k; }
+  apply() {
+    this.inset = null; const t = document.body.classList.contains('touch'); document.body.style.setProperty('--cop', clamp(+this.data.op || 100, 25, 100) / 100);
+    for (const [k, sel] of [['sup', '.br'], ['mini', '.tl'], ['tr', '#hud .tr']]) { const e = document.querySelector(sel), h = t ? this.home(k) : null; e.style.left = t ? h.x + 'px' : ''; e.style.top = t ? h.y + 'px' : ''; e.style.setProperty('--s', t ? this.scale(k) : 1); }
+  }
+  draggable(el, start, move) {
+    let id = -1, dx = 0, dy = 0; el.addEventListener('pointerdown', e => { if (id >= 0) return; e.preventDefault(); const p = start(); id = e.pointerId; dx = p.x - e.clientX; dy = p.y - e.clientY; try { el.setPointerCapture(id); } catch { /* puntero ya liberado */ } });
+    el.addEventListener('pointermove', e => { if (e.pointerId === id) move(e.clientX + dx, e.clientY + dy); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, e => { if (e.pointerId === id) id = -1; });
+  }
+  edit() { this.back = JSON.stringify(this.data); this.open = true; $('eT').style.left = $('eT').style.top = ''; for (const k of ['pause', 'hud', 'select']) { this['was' + k] = !$(k).classList.contains('hidden'); $(k).classList.add('hidden'); } $('edit').classList.remove('hidden'); this.sync(); }
+  close(save) { this.open = false; if (save) store.set('mandos', this.data); else this.data = JSON.parse(this.back); $('edit').classList.add('hidden'); for (const k of ['pause', 'hud', 'select']) if (this['was' + k]) $(k).classList.remove('hidden'); this.apply(); input.joys(); audio.play('click'); }
+  /** Repinta el editor a partir de los datos. */
+  sync() {
+    this.inset = null; const op = clamp(+this.data.op || 100, 25, 100); for (const k in PARTS) { const d = this.h[k], h = this.home(k), z = this.scale(k); d.style.left = h.x + 'px'; d.style.top = h.y + 'px'; d.style.width = PARTS[k][1] * z + 'px'; d.style.height = PARTS[k][2] * z + 'px'; d.classList.toggle('on', k === this.sel); d.style.opacity = k === 'mini' || k === 'tr' ? 1 : Math.max(.35, op / 100); }
+    $('eN').textContent = 'Tamaño: ' + PARTS[this.sel][0]; $('eS').value = Math.round(this.scale(this.sel) * 100); $('eO').value = op; for (const b of $('eF').children) b.classList.toggle('on', (b.dataset.f === '1') === this.fixed);
+  }
+}
 class Input {
   constructor() {
     this.keys = new Set(); this.touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches; this.mx = innerWidth / 2; this.my = innerHeight / 2; this.ax = 1; this.az = 0; this.ad = 4;
@@ -1229,24 +1290,26 @@ class Input {
     });
     addEventListener('keyup', e => { this.keys.delete(e.code); if (e.code === 'Space') { if (app.state === 'play') e.preventDefault(); this.release(this.sup, true); } });
     addEventListener('contextmenu', e => e.preventDefault()); for (const g of ['gesturestart', 'dblclick']) addEventListener(g, e => e.preventDefault()); // Safari: sin zoom por gesto
-    document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.info,.pbox'))) e.preventDefault(); }, { passive: false }); addEventListener('blur', () => this.clear());
+    document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.info,.pbox,.etool'))) e.preventDefault(); }, { passive: false }); addEventListener('blur', () => this.clear());
     addEventListener('pointerdown', e => {
-      audio.unlock(); if (e.pointerType === 'touch' && !this.touch) this.setTouch(true); else if (e.pointerType === 'mouse' && this.touch) this.setTouch(false); if (app.state !== 'play' || app.paused) return; const onSup = e.target.closest && e.target.closest('#sup'); if (!onSup && e.target.closest && e.target.closest('button,.pbox')) return;
-      if (e.pointerType === 'touch') { const s = onSup ? this.sup : e.clientX < innerWidth * .45 ? this.stick : this.atk; if (s.on) return; this.press(s); s.id = e.pointerId; s.ox = e.clientX; s.oy = e.clientY; s.x = s.y = s.mag = 0; s.moved = false; this.joys(); }
+      audio.unlock(); if (layout.open) return; if (e.pointerType === 'touch' && !this.touch) this.setTouch(true); else if (e.pointerType === 'mouse' && this.touch) this.setTouch(false); if (app.state !== 'play' || app.paused) return; const onSup = e.target.closest && e.target.closest('#sup'); if (!onSup && e.target.closest && e.target.closest('button,.pbox')) return;
+      if (e.pointerType === 'touch') { const k = onSup ? 'sup' : layout.stickAt(e.clientX, e.clientY); if (!k) return; const s = onSup ? this.sup : k === 'move' ? this.stick : this.atk; if (s.on) return; this.press(s); s.id = e.pointerId; s.k = layout.scale(k); s.cx = e.clientX; s.cy = e.clientY; s.ox = e.clientX; s.oy = e.clientY; s.x = s.y = s.mag = 0; s.moved = false; if (layout.fixed && !onSup) { const h = layout.home(k); s.ox = h.x; s.oy = h.y; if (s === this.stick) this.drag(s, e); } this.joys(); }
       else { this.mx = e.clientX; this.my = e.clientY; if (onSup) { this.press(this.sup); this.release(this.sup, true); } else if (e.button === 2 || (e.button === 0 && e.ctrlKey)) this.press(this.sup); else if (e.button === 0) this.press(this.atk); }
     });
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'touch') { this.mx = e.clientX; this.my = e.clientY; return; }
-      for (const s of [this.stick, this.atk, this.sup]) if (s.on && s.id === e.pointerId) { let x = (e.clientX - s.ox) / 58, y = (e.clientY - s.oy) / 58; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } s.x = x; s.y = y; s.mag = Math.min(1, l); if (s.mag > DEAD) s.moved = true; this.joys(); }
+      for (const s of [this.stick, this.atk, this.sup]) if (s.on && s.id === e.pointerId) { if (s === this.atk && !s.moved && Math.hypot(e.clientX - s.cx, e.clientY - s.cy) < 9) return; this.drag(s, e); this.joys(); }
     });
     const up = (e, fire) => { if (e.pointerType !== 'touch') { if (e.button === 0 && this.atk.on) this.release(this.atk, fire); else if (e.button === 2 || e.button === 0) this.release(this.sup, fire); return; } for (const s of [this.stick, this.atk, this.sup]) if (s.on && s.id === e.pointerId) { if (s === this.stick) s.on = false; else this.release(s, fire && !(s.moved && s.mag <= DEAD)); s.x = s.y = s.mag = 0; this.joys(); } };
     addEventListener('pointerup', e => up(e, true)); addEventListener('pointercancel', e => up(e, false));
     // Teclado: Intro/Espacio sobre el botón de súper ya se trata como súper; se evita la doble pulsación.
     $('sup').addEventListener('click', e => e.preventDefault()); $('sup').tabIndex = -1;
   }
+  drag(s, e) { const R0 = 58 * s.k; let x = (e.clientX - s.ox) / R0, y = (e.clientY - s.oy) / R0; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } s.x = x; s.y = y; s.mag = Math.min(1, l); if (s.mag > DEAD) s.moved = true; }
   /** Cambia entre táctil y ratón según lo último que se haya usado (tablets con teclado, portátiles táctiles). */
-  setTouch(on) { this.touch = on; document.body.classList.toggle('touch', on); $('hint').innerHTML = on ? 'Izquierda: mover · Derecha: toca para atacar, arrastra para apuntar' : 'WASD mover · Clic atacar (mantén para apuntar)<br>Clic derecho o Espacio: súper · Esc: pausa'; }
-  joys() { for (const [s, el] of [[this.stick, $('jM')], [this.atk, $('jA')]]) { el.classList.toggle('hidden', !s.on || s.id < 0); if (s.on) { el.style.left = s.ox + 'px'; el.style.top = s.oy + 'px'; el.firstElementChild.style.transform = `translate(${s.x * 46}px,${s.y * 46}px)`; } } }
+  setTouch(on) { this.touch = on; document.body.classList.toggle('touch', on); layout.apply(); this.joys(); $('hint').innerHTML = on ? 'Toca el mando rojo para atacar, arrástralo para apuntar<br>Pausa: personalizar mandos' : 'WASD mover · Clic atacar (mantén para apuntar)<br>Clic derecho o Espacio: súper · Esc: pausa'; }
+  /** En reposo cada joystick descansa, atenuado, en su sitio; al tocar va al dedo (flotante) o se queda (fijo). */
+  joys() { for (const [s, el, k] of [[this.stick, $('jM'), 'move'], [this.atk, $('jA'), 'atk']]) { const on = s.on && s.id >= 0, h = layout.home(k); el.classList.toggle('hidden', !this.touch); el.classList.toggle('idle', !on); el.style.left = (on ? s.ox : h.x) + 'px'; el.style.top = (on ? s.oy : h.y) + 'px'; el.style.transform = `scale(${layout.scale(k)})`; el.firstElementChild.style.transform = on ? `translate(${s.x * 46}px,${s.y * 46}px)` : ''; } }
   press(s) { s.on = true; s.t = 0; s.id = -1; s.moved = false; }
   clear() { this.keys.clear(); for (const s of [this.atk, this.sup, this.stick]) { s.on = false; s.id = -1; } this.joys(); }
   manual(s) { return s.on && (s.id >= 0 ? s.mag > DEAD : s.t > TAP); }
@@ -1354,7 +1417,7 @@ const app = { state: 'title', paused: false, diff: store.get('diff', 'normal'), 
 class UI {
   constructor() {
     [...'GRESCA'].forEach((l, i) => { const b = document.createElement('b'); b.textContent = l; b.style.animationDelay = `${i * .07}s,${.8 + i * .13}s`; $('logoW').append(b); });
-    const on = (id, f) => $(id).addEventListener('click', () => { audio.unlock(); audio.play('click'); f(); $(id).blur(); }); on('btnPlay', () => this.go('select')); on('selBack', () => this.go('title')); on('btnGo', () => this.newMatch()); on('btnAgain', () => this.match(app.last)); on('btnMenu', () => this.go('title')); on('btnPause', () => this.togglePause()); on('btnMute', () => this.mute()); on('pGo', () => this.togglePause()); on('pRe', () => { this.pause(false); this.match(app.last); }); on('pQuit', () => { this.pause(false); this.go('title'); });
+    const on = (id, f) => $(id).addEventListener('click', () => { audio.unlock(); audio.play('click'); f(); $(id).blur(); }); on('btnPlay', () => this.go('select')); on('selBack', () => this.go('title')); on('btnGo', () => this.newMatch()); on('btnAgain', () => this.match(app.last)); on('btnMenu', () => this.go('title')); on('btnPause', () => this.togglePause()); on('pCtl', () => layout.edit()); on('selCtl', () => layout.edit()); on('btnMute', () => this.mute()); on('pGo', () => this.togglePause()); on('pRe', () => { this.pause(false); this.match(app.last); }); on('pQuit', () => { this.pause(false); this.go('title'); });
     for (const el of document.querySelectorAll('[data-diff]')) for (const k in DIFFS) { const b = document.createElement('button'); b.textContent = DIFFS[k].label; b.dataset.k = k; b.onclick = () => { audio.play('click'); app.diff = k; store.set('diff', k); this.diff(); if (app.last) app.last.diff = k; if (!G.attract) for (const q of G.b) if (q.bot && q.team === RED) q.bot.setDiff(k); b.blur(); }; el.append(b); } this.diff();
     for (const [id, k] of [['vMus', 'vMus'], ['vSfx', 'vSfx']]) { $(id).value = audio[k]; $(id).oninput = e => { audio[k] = +e.target.value; store.set(k, audio[k]); audio.apply(); }; $(id).onchange = () => audio.play('click'); }
     for (const id of IDS) { const b = document.createElement('button'); b.className = 'card'; b.dataset.id = id; b.style.background = hex(DEFS[id].col); const s = document.createElement('span'); s.className = 'ol'; s.textContent = DEFS[id].name; b.append(show.img(id), s); b.onclick = () => { audio.play('click'); this.choose(id); }; $('cards').append(b); }
@@ -1388,14 +1451,14 @@ class UI {
     for (const [el, t] of [['eB', BLUE], ['eR', RED]]) { $(el).textContent = ''; for (const b of G.b.filter(b => b.team === t).sort((a, b) => G.score(b) - G.score(a))) { const p = document.createElement('div'); p.className = 'pr' + (b.isPlayer ? ' me' : '') + (b === mvp ? ' mvp' : ''); const n = document.createElement('div'); n.className = 'n'; n.append(b.name); const sm = document.createElement('small'); sm.textContent = b.def.name; n.append(sm); const s = document.createElement('div'); s.className = 's'; s.innerHTML = `<div>${b.kills}<small>Elim.</small></div><div>${(b.dmg / 1000).toFixed(1)}k<small>Daño</small></div><div>${b.gemsGot}<small>Cristales</small></div>`; p.append(show.img(b.def.id), n, s); $(el).append(p); } }
     $('mvpT').innerHTML = ''; const m = document.createElement('b'); m.className = 'ol'; m.textContent = 'MVP · ' + mvp.name; const q = document.createElement('span'); q.className = 'ol'; q.textContent = mvp.def.name; $('mvpT').append(m, q); show.podium([mvp, ...G.b.filter(b => b.team === mvp.team && b !== mvp)], w === BLUE || w === RED);
   }
-  togglePause() { if (app.state === 'play' || app.state === 'intro') this.pause(!app.paused); }
+  togglePause() { if (layout.open) { layout.close(false); return; } if (app.state === 'play' || app.state === 'intro') this.pause(!app.paused); }
   pause(p) { app.paused = p; $('pause').classList.toggle('hidden', !p); input.clear(); if (p) { audio.wasMode = audio.mode; audio.mode = 'menu'; } else if (audio.wasMode) audio.mode = audio.wasMode; }
 }
 
 /* ═══════════════════════ 15 · ARRANQUE Y BUCLE PRINCIPAL ═══════════════════════ */
-const arena = new Arena(), fx = new FX(), proj = new Projectiles(), G = new Game(), show = new Showcase(), hud = new HUD(), indicator = new Indicator(), input = new Input(), ui = new UI();
+const arena = new Arena(), fx = new FX(), proj = new Projectiles(), G = new Game(), show = new Showcase(), hud = new HUD(), indicator = new Indicator(), layout = new Layout(), input = new Input(), ui = new UI();
 let vw = 0, vh = 0, quality = Math.min(devicePixelRatio || 1, COARSE ? 1.75 : 2);
-function resize() { vw = innerWidth; vh = innerHeight; renderer.setPixelRatio(quality); renderer.setSize(vw, vh, false); camera.aspect = vw / vh; hud.resize(vw, vh, Math.min(devicePixelRatio || 1, 2)); }
+function resize() { vw = innerWidth; vh = innerHeight; renderer.setPixelRatio(quality); renderer.setSize(vw, vh, false); camera.aspect = vw / vh; hud.resize(vw, vh, Math.min(devicePixelRatio || 1, 2)); layout.apply(); layout.open ? layout.sync() : input.joys(); }
 addEventListener('resize', resize);
 const PITCH = 55 * PI / 180;
 function updateCamera(dt) {
@@ -1421,7 +1484,7 @@ function frame(now) {
   if (app.state === 'over' && (app.t += real) > 2.8) ui.end();
 }
 resize(); ui.go('title'); renderer.compile(scene, camera); window.__ready = true; requestAnimationFrame(frame);
-if (new URLSearchParams(location.search).has('debug')) window.__gresca = { G, arena, app, ui, input, proj, fx, audio, renderer, Brawler, STEP, IDS, camF };
+if (new URLSearchParams(location.search).has('debug')) window.__gresca = { layout, G, arena, app, ui, input, proj, fx, audio, renderer, Brawler, STEP, IDS, camF };
 </script>
 </body>
 </html>
